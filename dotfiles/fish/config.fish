@@ -1,7 +1,8 @@
 # Desativa mensagem padrão de boas-vindas do fish
 set -g fish_greeting ""
 
-if status is-interactive
+if status is-interactive; and isatty stdin
+    # Não emita sequência visual nem Fastfetch quando um aplicativo consulta o ambiente do shell.
     # Aplica a paleta de cores dinâmica do Caelestia no terminal
     if test -f "$HOME/.local/state/caelestia/sequences.txt"
         cat "$HOME/.local/state/caelestia/sequences.txt"

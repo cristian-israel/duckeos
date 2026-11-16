@@ -57,8 +57,8 @@ in
     enable = true;
     checkReversePath = "loose";
     trustedInterfaces = [ "tailscale0" ];
-    allowedTCPPorts = [ 21118 7110 ];
-    allowedUDPPorts = [ 21118 ];
+    allowedTCPPorts = [ 21118 7110 8090 8189 ];
+    allowedUDPPorts = [ 21118 8189 ];
   };
 
   # Habilita o serviço Tailscale
