@@ -27,8 +27,18 @@ let
       });
     };
   });
+  caelestiaCli = inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+    env = (old.env or {}) // {
+      SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CAELESTIA = "1.0.0";
+    };
+    preBuild = (old.preBuild or "") + ''
+      export SETUPTOOLS_SCM_PRETEND_VERSION="1.0.0"
+      export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CAELESTIA="1.0.0"
+    '';
+  });
   caelestiaShell = (inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.with-cli.override {
     inherit quickshell;
+    caelestia-cli = caelestiaCli;
   }).overrideAttrs (old: {
     patches = (old.patches or []) ++ [
       ./patches/caelestia-shell-mru.patch
@@ -334,7 +344,7 @@ in
     caelestiaShell
     # Os atalhos Super+L e Super+Space usam o executável `caelestia`.
     # `with-cli` fornece o shell, mas não instala esse cliente de controle.
-    inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
+    caelestiaCli
     (pkgs.writeShellScriptBin "rebuild" ''
       if [ ! -f "''${DUCKE_REPO:-}/flake.nix" ] && [ -f "$HOME/duckeos/flake.nix" ]; then
         export DUCKE_REPO="$HOME/duckeos"

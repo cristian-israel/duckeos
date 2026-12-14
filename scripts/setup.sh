@@ -1304,7 +1304,7 @@ EOF
             if grep -qiE "SIGKILL|died with <Signals\.SIGKILL|out of memory|oom-killer|Killed" "$persistent_log" 2>/dev/null; then
                 is_oom=true
             fi
-            if grep -qiE "efiSysMountPoint.*not a mounted partition|Failed to install bootloader|check-mountpoints" "$persistent_log" 2>/dev/null; then
+            if grep -qiE "efiSysMountPoint.*not a mounted partition|Failed to install bootloader|Cannot build '[^']*check-mountpoints\.drv'|builder for '[^']*check-mountpoints\.drv' failed" "$persistent_log" 2>/dev/null; then
                 is_boot_err=true
             fi
             if grep -qiE "narHash mismatch|hash mismatch.*(devimages|apple)|devimages-cdn\.apple\.com|apple-fonts" "$persistent_log" 2>/dev/null; then

@@ -5,6 +5,7 @@ let
   grok-bot = pkgs.callPackage ./pkgs/grok-bot.nix {};
   winbox = pkgs.callPackage ./pkgs/winbox.nix {};
   mysql-workbench = pkgs.callPackage ./pkgs/mysql-workbench.nix {};
+  code-cursor = pkgs.callPackage ./pkgs/code-cursor.nix {};
   # O tarball oficial é en-US. O seletor de idioma do Nightly não baixa o
   # pacote de língua porque o atualizador interno fica desligado. O pacote
   # correspondente à versão travada é instalado pela política do Firefox.
@@ -80,7 +81,7 @@ in
         google-chrome = pkgs.google-chrome;
         keepassxc = pkgs.keepassxc;
         vscode = pkgs.vscode;
-        code-cursor = pkgs.code-cursor;
+        code-cursor = code-cursor;
         antigravity-ide = pkgs.antigravity-ide;
         codex = pkgs.codex;
         lmstudio = pkgs.lmstudio;
