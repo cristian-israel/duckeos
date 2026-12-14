@@ -42,11 +42,34 @@ run_scrcpy() {
     fi
 }
 
-# 1. Se já existir uma janela do scrcpy aberta (e não foi pedido --new), foca nela
+# 1. Alterna visibilidade (minimizar / restaurar) se já existir uma janela do scrcpy aberta
+HIDDEN_WS="special:android"
 if [ "${1:-}" != "--new" ] && command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
-    existing_addr=$(hyprctl -j clients 2>/dev/null | jq -r --arg pat "$SC_CLASS_REGEX" '[.[] | select(.class | test($pat; "i"))][0].address // empty')
-    if [ -n "$existing_addr" ]; then
-        hyprctl dispatch focuswindow "address:$existing_addr" >/dev/null 2>&1 || true
+    active_ws=$(hyprctl -j activeworkspace 2>/dev/null | jq -r '.id // empty')
+    win_info=$(hyprctl -j clients 2>/dev/null | jq -r --arg pat "$SC_CLASS_REGEX" '
+        [.[] | select(.class | test($pat; "i"))][0]
+        | select(. != null)
+        | [.address, (.workspace.id | tostring), .workspace.name, (if .pinned then "1" else "0" end)]
+        | @tsv
+    ')
+
+    if [ -n "$win_info" ]; then
+        IFS=$'\t' read -r existing_addr win_ws_id win_ws_name win_pinned <<< "$win_info"
+
+        if [ "$win_ws_name" != "$HIDDEN_WS" ] && [ "$win_ws_id" = "$active_ws" ]; then
+            # Está visível no workspace atual -> minimiza (oculta em special:android mantendo conexão ativa)
+            if [ "$win_pinned" = "1" ]; then
+                hyprctl dispatch pin "address:$existing_addr" >/dev/null 2>&1 || true
+            fi
+            hyprctl dispatch movetoworkspacesilent "${HIDDEN_WS},address:${existing_addr}" >/dev/null 2>&1 || true
+        else
+            # Está minimizado (ou em outro workspace) -> traz para o workspace atual e foca
+            if [ -n "$active_ws" ]; then
+                hyprctl dispatch movetoworkspacesilent "${active_ws},address:${existing_addr}" >/dev/null 2>&1 || true
+            fi
+            hyprctl dispatch alterzorder "top,address:${existing_addr}" >/dev/null 2>&1 || true
+            hyprctl dispatch focuswindow "address:${existing_addr}" >/dev/null 2>&1 || true
+        fi
         exit 0
     fi
 fi
