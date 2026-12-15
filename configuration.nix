@@ -254,14 +254,14 @@ in
   };
   services.blueman.enable = true;
 
-  # Servidor OpenSSH (sshd)
+  # Servidor OpenSSH (sshd) — acessível apenas via Tailscale (tailscale0 em trustedInterfaces)
   services.openssh = {
     enable = true;
     settings = {
       PasswordAuthentication = true;
       PermitRootLogin = "no";
     };
-    openFirewall = true;
+    openFirewall = false;
   };
 
 
